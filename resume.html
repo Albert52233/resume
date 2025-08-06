@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Resume | Albert Xiangyun Zhang</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: A single-page application with a fixed sidebar for navigation (Overview, Experience, Projects, Skills) and a main content area. This dashboard-like structure allows non-linear exploration, enabling users to quickly access the most relevant information. The default view is an 'Overview' combining the summary and education. Other sections are rendered dynamically. This design was chosen to present the resume in a modern, engaging, and highly scannable format suitable for tech recruiters, moving beyond a static document to an interactive portfolio. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: Technical Skills List -> Goal: Organize & Analyze -> Viz/Presentation: Interactive Horizontal Bar Chart -> Interaction: Hover to see project/experience count for each technology -> Justification: Transforms a static list into a data-driven visualization, quickly highlighting the candidate's most-used tools and demonstrating analytical presentation skills. -> Library/Method: Chart.js (Canvas).
+        - Report Info: Experience & Projects sections -> Goal: Organize & Inform -> Viz/Presentation: Tabbed Interface -> Interaction: Click tabs to switch between different roles/projects -> Justification: Prevents information overload from long text blocks, allowing users to focus on one item at a time in a clean, organized manner. -> Library/Method: Vanilla JS + Tailwind CSS.
+        - Report Info: Summary & Education -> Goal: Inform -> Viz/Presentation: Clean text layout -> Interaction: None -> Justification: Presents foundational information clearly and concisely at the top level. -> Library/Method: HTML/Tailwind.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F7F4;
+            color: #2d3748;
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        .nav-link.active {
+            background-color: #EAE7E0;
+            border-left-color: #4A5568;
+            color: #2d3748;
+            font-weight: 600;
+        }
+        .nav-link:hover {
+            background-color: #EAE7E0;
+        }
+        .tab.active {
+            background-color: #4A5568;
+            color: #ffffff;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .chart-container {
+            position: relative;
+            margin: auto;
+            height: 500px;
+            width: 100%;
+            max-width: 800px;
+        }
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="lg:flex min-h-screen">
+        <aside class="w-full lg:w-64 bg-[#EAE7E0] lg:fixed lg:h-screen lg:border-r border-gray-300">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold text-gray-800">Albert Xiangyun Zhang</h1>
+                <p class="text-sm text-gray-600">Software Engineer</p>
+            </div>
+            <nav id="nav-menu" class="mt-4">
+                <a href="#overview" class="nav-link block p-4 text-gray-700 font-medium active">Overview</a>
+                <a href="#experience" class="nav-link block p-4 text-gray-700 font-medium">Experience</a>
+                <a href="#projects" class="nav-link block p-4 text-gray-700 font-medium">Projects</a>
+                <a href="#skills" class="nav-link block p-4 text-gray-700 font-medium">Skills Analysis</a>
+            </nav>
+            <div class="p-6 mt-8 absolute bottom-0 w-full">
+                 <a href="https://www.linkedin.com/in/xiangyunzhang/" target="_blank" class="text-sm text-gray-600 hover:text-gray-900 block mb-2">LinkedIn</a>
+                 <a href="mailto:albert_zhang@berkeley.edu" class="text-sm text-gray-600 hover:text-gray-900 block">albert_zhang@berkeley.edu</a>
+            </div>
+        </aside>
+
+        <main class="lg:ml-64 p-6 md:p-12 w-full">
+            <section id="overview" class="main-section min-h-screen">
+                <div class="max-w-4xl">
+                    <h2 class="text-3xl font-bold text-gray-800 border-b-2 border-gray-300 pb-2">Professional Summary</h2>
+                    <p class="mt-4 text-lg text-gray-700 leading-relaxed">
+                        Resourceful Software Engineer with hands-on experience designing and implementing scalable backend systems and full-stack applications. Skilled in Java, Spring Boot, distributed systems, and cloud-native architecture. Demonstrated success in building microservices, real-time collaboration tools, and secure API platforms. Strong collaborator with a passion for clean, maintainable code and performance optimization.
+                    </p>
+
+                    <h2 class="text-3xl font-bold text-gray-800 border-b-2 border-gray-300 pb-2 mt-12">Education</h2>
+                    <div class="mt-6 space-y-6">
+                        <div class="p-4 bg-white rounded-lg shadow-sm">
+                            <p class="font-bold text-lg text-gray-800">University of California, Berkeley</p>
+                            <p class="text-gray-600">Applied Mathematics BA & Data Science BA; GPA: 3.80</p>
+                            <p class="text-sm text-gray-500">Aug. 2024 – May. 2026</p>
+                        </div>
+                        <div class="p-4 bg-white rounded-lg shadow-sm">
+                            <p class="font-bold text-lg text-gray-800">New York University</p>
+                            <p class="text-gray-600">Mathematics & Computer Science BA</p>
+                            <p class="text-sm text-gray-500">Jan. 2024 – May. 2024</p>
+                        </div>
+                        <div class="p-4 bg-white rounded-lg shadow-sm">
+                            <p class="font-bold text-lg text-gray-800">University of California, Irvine</p>
+                            <p class="text-gray-600">Mathematics & Physics BA</p>
+                            <p class="text-sm text-gray-500">Sep. 2022 – Dec. 2023</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="experience" class="main-section min-h-screen hidden">
+                 <div class="max-w-4xl">
+                    <h2 class="text-3xl font-bold text-gray-800 border-b-2 border-gray-300 pb-2">Professional Experience</h2>
+                    <p class="mt-4 text-lg text-gray-700 leading-relaxed">
+                        This section details my professional internship experiences, highlighting key responsibilities and accomplishments in backend and full-stack development. Click on each company tab to explore the specific projects and technologies I worked with.
+                    </p>
+                    <div id="experience-tabs" class="mt-8">
+                        <div class="flex border-b border-gray-300"></div>
+                    </div>
+                    <div id="experience-content" class="mt-6"></div>
+                 </div>
+            </section>
+
+            <section id="projects" class="main-section min-h-screen hidden">
+                <div class="max-w-4xl">
+                    <h2 class="text-3xl font-bold text-gray-800 border-b-2 border-gray-300 pb-2">Independent Projects</h2>
+                    <p class="mt-4 text-lg text-gray-700 leading-relaxed">
+                        Here you can find a selection of my independent projects. These projects demonstrate my ability to architect and build complex systems from the ground up, covering areas from cloud storage and real-time collaboration to distributed API platforms.
+                    </p>
+                    <div id="projects-tabs" class="mt-8">
+                        <div class="flex border-b border-gray-300"></div>
+                    </div>
+                    <div id="projects-content" class="mt-6"></div>
+                </div>
+            </section>
+
+            <section id="skills" class="main-section min-h-screen hidden">
+                <div class="max-w-4xl">
+                    <h2 class="text-3xl font-bold text-gray-800 border-b-2 border-gray-300 pb-2">Technical Skills Analysis</h2>
+                    <p class="mt-4 text-lg text-gray-700 leading-relaxed">
+                        This section provides a visual breakdown of the technologies used throughout my projects and work experience. The chart below quantifies the application of each skill, offering a clear, data-driven view of my technical expertise. Hover over the bars to see the usage count.
+                    </p>
+                    <div class="mt-8 bg-white p-4 sm:p-6 rounded-lg shadow-md">
+                        <div class="chart-container">
+                            <canvas id="skillsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+    const resumeData = {
+        experience: [
+            {
+                company: "Shujin Digital Finance",
+                title: "Backend Software Engineer Intern",
+                date: "Jun 2025 – Aug 2025",
+                points: [
+                    "Led microservice re-architecture by extracting sanctions logic from a monolithic AML system into a dedicated Spring Boot service, processing payment events via Kafka and returning risk scores over efficient gRPC calls.",
+                    "Developed an admin monitoring console using Vue and Spring Boot that interfaces with Oracle DB, enabling advanced multi-dimensional searches on flagged transactions and generating compliance reports with a single click.",
+                    "Collaborated with a Go-based blockchain team to build a Spring Boot adapter that streams payment hashes to a distributed ledger over gRPC, persisting proof IDs for traceability and audit compliance."
+                ]
+            },
+            {
+                company: "Serenichat",
+                title: "Full-Stack Engineer Intern",
+                date: "May 2024 – Aug 2024",
+                points: [
+                    "Architected a robust multi-turn conversational AI assistant with Spring Boot 3, Spring AI, and LangChain4j, seamlessly integrating multiple LLM APIs and local AI models for dynamic user interactions.",
+                    "Engineered a Retrieval-Augmented Generation (RAG) knowledge base leveraging PGVector for vector similarity search, implementing advanced token-aware splitting and query expansion to boost context relevance.",
+                    "Built React-based autonomous planning workflows incorporating tool-calling features (web search, mapping, PDF generation), enabling the agent to autonomously generate detailed travel itineraries.",
+                    "Trained and deployed real-time gesture recognition models using PyTorch, enabling responsive classification of hand and facial movements for enhanced UX."
+                ]
+            }
+        ],
+        projects: [
+            {
+                name: "Intelligent Cloud Gallery",
+                date: "Jun 2024 – Dec 2024",
+                points: [
+                    "Designed a high-throughput storage pipeline integrating COS object storage with instant MD5-based deduplication and chunked, resumable uploads to handle large files efficiently without blocking compute resources.",
+                    "Implemented a multi-level caching strategy combining Redis and Caffeine with distributed Redisson locks and randomized TTLs, effectively reducing latency on hot queries and preventing cache stampedes in production environments.",
+                    "Delivered real-time multi-user collaboration via WebSocket sessions, incorporating authentication handshakes, “edit-lock” conflict resolution, and Disruptor-based lock-free messaging for ultra-low latency and high throughput.",
+                    "Built clean, stable REST APIs using Spring Boot and MyBatis, incorporating global CORS, unified exception handling, and consistent JSON serialization standards."
+                ]
+            },
+            {
+                name: "Distributed API Platform",
+                date: "Jan 2025 – Apr 2025",
+                points: [
+                    "Architected a microservices backend with Java, Spring Boot, Apache Dubbo RPC, and Nacos service discovery, enabling independent scaling and resilient service interactions.",
+                    "Developed a secure API gateway using Spring Cloud Gateway, supporting dynamic routing, API key/secret authentication, request/response logging, and rate limiting to protect and monitor traffic.",
+                    "Designed admin workflows for API registration, publishing, and lifecycle management, enforcing per-user call quotas with MyBatis-Plus, backed by MySQL and Redis caching for efficient persistence and quick lookups.",
+                    "Leveraged React, TypeScript, UmiJS, and Ant Design Pro to build an intuitive front-end dashboard with analytics powered by ECharts, improving developer experience and operational transparency."
+                ]
+            }
+        ],
+        skills: ["Java", "Spring Boot", "React", "Python", "Kafka", "Redis", "Microservices", "gRPC", "Vue", "MySQL", "Docker", "Kubernetes", "MyBatis", "TypeScript"]
+    };
+
+    function setupTabs(containerId, contentId, data, type) {
+        const tabsContainer = document.getElementById(containerId).querySelector('div');
+        const contentContainer = document.getElementById(contentId);
+        tabsContainer.innerHTML = '';
+        contentContainer.innerHTML = '';
+
+        data.forEach((item, index) => {
+            const itemName = type === 'experience' ? item.company : item.name;
+            const tab = document.createElement('button');
+            tab.className = `tab py-2 px-4 font-medium text-sm rounded-t-lg focus:outline-none ${index === 0 ? 'active' : ''}`;
+            tab.textContent = itemName;
+            tab.dataset.target = `${type}-${index}`;
+            tabsContainer.appendChild(tab);
+
+            const content = document.createElement('div');
+            content.id = `${type}-${index}`;
+            content.className = `tab-content p-6 bg-white rounded-b-lg rounded-r-lg shadow-md ${index === 0 ? 'active' : ''}`;
+            
+            let pointsHTML = item.points.map(point => `<li class="mb-2 text-gray-700 leading-relaxed">${point}</li>`).join('');
+            
+            content.innerHTML = `
+                <h3 class="text-xl font-bold text-gray-800">${type === 'experience' ? item.title : itemName}</h3>
+                <p class="text-sm text-gray-500 mb-4">${item.date}</p>
+                <ul class="list-disc list-inside space-y-2">${pointsHTML}</ul>
+            `;
+            contentContainer.appendChild(content);
+        });
+
+        tabsContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('tab')) {
+                tabsContainer.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                e.target.classList.add('active');
+                contentContainer.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById(e.target.dataset.target).classList.add('active');
+            }
+        });
+    }
+
+    setupTabs('experience-tabs', 'experience-content', resumeData.experience, 'experience');
+    setupTabs('projects-tabs', 'projects-content', resumeData.projects, 'projects');
+
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = document.querySelectorAll('.main-section');
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href').substring(1);
+            
+            navLinks.forEach(l => l.classList.remove('active'));
+            this.classList.add('active');
+
+            sections.forEach(section => {
+                if (section.id === targetId) {
+                    section.classList.remove('hidden');
+                } else {
+                    section.classList.add('hidden');
+                }
+            });
+        });
+    });
+    
+    function createSkillsChart() {
+        const ctx = document.getElementById('skillsChart').getContext('2d');
+        const allText = JSON.stringify(resumeData.experience) + JSON.stringify(resumeData.projects);
+        
+        const skillCounts = resumeData.skills.map(skill => {
+            const regex = new RegExp(skill, 'gi');
+            const count = (allText.match(regex) || []).length;
+            return { skill, count };
+        }).sort((a, b) => a.count - b.count);
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: skillCounts.map(s => s.skill),
+                datasets: [{
+                    label: 'Usage in Projects/Experience',
+                    data: skillCounts.map(s => s.count),
+                    backgroundColor: '#718096',
+                    borderColor: '#4A5568',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: '#2d3748',
+                        titleFont: { size: 14 },
+                        bodyFont: { size: 12 },
+                        padding: 10,
+                        cornerRadius: 4
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                           stepSize: 1
+                        },
+                        grid: {
+                            color: '#e2e8f0'
+                        }
+                    },
+                    y: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    createSkillsChart();
+});
+</script>
+
+</body>
+</html>
